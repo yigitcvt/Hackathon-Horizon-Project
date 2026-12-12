@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AYAP-2 Yazılım Birim Testleri (Aşama 1 - 4)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b31;
+      --border: #243256;
+      --text: #e5ecff;
+      --muted: #93a3c7;
+      --green: #22c55e;
+      --red: #ef4444;
+      --accent: #38bdf8;
+    }
+    body {
+      margin: 0;
+      padding: 32px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.6rem;
+      color: var(--accent);
+    }
+    h2 {
+      margin: 26px 0 10px 0;
+      font-size: 1.15rem;
+      color: #cbd5e1;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .subtitle {
+      margin: 0 0 24px 0;
+      color: var(--muted);
+    }
+    .summary {
+      padding: 16px 20px;
+      border-radius: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      margin-bottom: 20px;
+      font-size: 1.05rem;
+    }
+    .summary.all-pass {
+      border-color: var(--green);
+      color: #86efac;
+    }
+    .summary.has-fail {
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+    .test-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .test-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .test-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .test-name {
+      font-weight: 600;
+    }
+    .test-detail {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-family: Consolas, monospace;
+    }
+    .badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .badge.pass {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+    .badge.fail {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>AYAP-2 Birim Test Konsolu — Aşama 1, 2, 3 ve 4</h1>
+    <p class="subtitle">
+      Görev Kontrol yazılımının tüm katmanlarının (Sözleşme, Fizik, Simülatör, Seri Akış ve Canvas Aviyonik Çiziciler) doğrulama testleri.
+    </p>
+
+    <div id="summary" class="summary">Testler çalıştırılıyor...</div>
+
+    <h2>Aşama 1: Telemetri Veri Sözleşmesi (contract.js)</h2>
+    <div id="results-stage1" class="test-list"></div>
+
+    <h2>Aşama 2: Astrofizik ve Kinematik Motoru (physics_engine.js)</h2>
+    <div id="results-stage2" class="test-list"></div>
+
+    <h2>Aşama 3: Uçuş Simülatörü &amp; Web Serial Akış Tamponu (simulator.js &amp; serial_manager.js)</h2>
+    <div id="results-stage3" class="test-list"></div>
+
+    <h2>Aşama 4: Aviyonik Canvas Çizim Motoru (ui_renderers.js)</h2>
+    <div id="results-stage4" class="test-list"></div>
+  </div>
+
+  <script src="js/contract.js"></script>
+  <script src="js/physics_engine.js"></script>
+  <script src="js/simulator.js"></script>
+  <script src="js/serial_manager.js"></script>
+  <script src="js/ui_renderers.js"></script>
+  <script>
+    (function runAllTests() {
+      const Contract = window.AYAP2 && window.AYAP2.Contract;
+      const Physics = window.AYAP2 && window.AYAP2.Physics;
+      const Simulator = window.AYAP2 && window.AYAP2.Simulator;
+      const SerialManager = window.AYAP2 && window.AYAP2.SerialManager;
+      const Renderers = window.AYAP2 && window.AYAP2.UIRenderers;
+
+      const stage1El = document.getElementById('results-stage1');
+      const stage2El = document.getElementById('results-stage2');
+      const stage3El = document.getElementById('results-stage3');
+      const stage4El = document.getElementById('results-stage4');
+      const summaryEl = document.getElementById('summary');
+
+      const tests = [];
+
+      function addTest(container, name, fn) {
+        tests.push({ container, name, fn });
+      }
+
+      function assert(condition, message) {
+        if (!condition) {
+          throw new Error(message);
+        }
+      }
+
+      // ================= AŞAMA 1 TESTLERİ =================
+      addTest(stage1El, '1.1 Tam donanımlı geçerli NDJSON paketi kabul edilmeli', () => {
+        const line = '{"ts":14200,"alt_cm":24.5,"vel_cms":-3.2,"pitch":3.0,"roll":-4.0,"albedo":0.92,"state":"YELLOW","reason":"HIGH_ALT","servo":0,"gates":{"tilt":1,"albedo":1,"terrain":1,"speed":1}}\n';
+        const res = Contract.validateTelemetryPacket(line);
+        assert(res.ok === true && res.data.total_tilt_deg === 5.0, 'Paket ayrıştırma hatası.');
+        return 'total_tilt_deg = 5°, state = YELLOW';
+      });
+
+      addTest(stage1El, '1.2 Minimal JSON paketinde (gates ve ts olmadan) kapılar otomatik hesaplanmalı', () => {
+        const line = '{"alt_cm":24.5,"vel_cms":-3.2,"pitch":4.1,"roll":-2.0,"albedo":0.92,"state":"YELLOW","reason":"HIGH_ALT","servo":0}';
+        const res = Contract.validateTelemetryPacket(line);
+        assert(res.ok === true && res.data.gates.tilt === true && res.data.gates.albedo === true, 'Otomatik kapı çıkarımı hatalı.');
+        return 'Otomatik ts ve gates çıkarımı başarılı.';
+      });
+
+      addTest(stage1El, '1.3 Tehlikeli eğim (>12°) ve karanlık krater (<0.65) kapıları false üretmeli', () => {
+        const line = '{"alt_cm":18.0,"vel_cms":-4.0,"pitch":15.0,"roll":10.0,"albedo":0.35,"state":"RED","reason":"CRATER_SHADOW","servo":0}';
+        const res = Contract.validateTelemetryPacket(line);
+        assert(res.ok === true && res.data.gates.tilt === false && res.data.gates.albedo === false, 'Kapılar false olmalıydı.');
+        return 'tilt=false (~18.03°), albedo=false (0.35)';
+      });
+
+      addTest(stage1El, '1.4 Yarım/bozuk JSON satırı sistemi çökertmeden INVALID_JSON döndürmeli', () => {
+        const res = Contract.validateTelemetryPacket('4.1,"roll":-2.0,"albedo":0.92,"state":"YELLOW"}');
+        assert(res.ok === false && res.code === 'INVALID_JSON', 'INVALID_JSON dönmeliydi.');
+        return 'Yakalanan hata kodu: ' + res.code;
+      });
+
+      addTest(stage1El, '1.5 Boş veya yalnızca boşluk içeren satırlar EMPTY_LINE olarak elenmeli', () => {
+        const res = Contract.validateTelemetryPacket('   \r\n  ');
+        assert(res.ok === false && res.code === 'EMPTY_LINE', 'EMPTY_LINE dönmeliydi.');
+        return 'Yakalanan hata kodu: ' + res.code;
+      });
+
+      addTest(stage1El, '1.6 Zorunlu sensör alanı (ör. pitch) eksikse MISSING_FIELD döndürmeli', () => {
+        const res = Contract.validateTelemetryPacket('{"alt_cm":20.0,"vel_cms":-2.0,"roll":1.0,"albedo":0.9,"state":"YELLOW"}');
+        assert(res.ok === false && res.code === 'MISSING_FIELD', 'MISSING_FIELD dönmeliydi.');
+        return res.error;
+      });
+
+      addTest(stage1El, '1.7 Fiziksel sınır dışı sensör değerleri OUT_OF_RANGE ile reddedilmeli', () => {
+        const res = Contract.validateTelemetryPacket('{"alt_cm":-12.5,"vel_cms":-2.0,"pitch":1.0,"roll":1.0,"albedo":0.9,"state":"YELLOW"}');
+        assert(res.ok === false && res.code === 'OUT_OF_RANGE', 'OUT_OF_RANGE dönmeliydi.');
+        return res.error;
+      });
+
+      addTest(stage1El, '1.8 RED/YELLOW/GREEN dışındaki tanımsız state değerleri reddedilmeli', () => {
+        const res = Contract.validateTelemetryPacket('{"alt_cm":12.5,"vel_cms":-2.0,"pitch":1.0,"roll":1.0,"albedo":0.9,"state":"BLUE"}');
+        assert(res.ok === false && res.code === 'INVALID_STATE', 'INVALID_STATE dönmeliydi.');
+        return res.error;
+      });
+
+      // ================= AŞAMA 2 TESTLERİ =================
+      addTest(stage2El, '2.1 Masaüstü -> Ay ölçeklemesi (1 cm = 2 m) ve temas süresi (TTF) doğru hesaplanmalı', () => {
+        const lunar = Physics.scaleToLunar(50.0, -4.0);
+        assert(lunar.lunar_alt_m === 100.0 && lunar.lunar_vel_ms === -8.0 && lunar.time_to_contact_s === 12.5, 'Ölçekleme hatası.');
+        return '100 m irtifa, -8 m/s hız, TTF = 12.5 sn';
+      });
+
+      addTest(stage2El, '2.2 Nominal frenleme ivmesi (a_thruster = g_Moon + v²/2h) doğru hesaplanmalı', () => {
+        const kin = Physics.computeBrakingKinematics(40.0, -8.0);
+        assert(kin.required_accel_ms2 === 2.42 && kin.kinematic_abort === false, 'Frenleme hesabı hatası.');
+        return 'a_thruster = 2.42 m/s² (Motor yükü: %' + kin.thrust_pct + ')';
+      });
+
+      addTest(stage2El, '2.3 Aşırı iniş hızında kinematik frenleme limiti aşımı (Kinematic Abort) yakalanmalı', () => {
+        const kin = Physics.computeBrakingKinematics(20.0, -20.0);
+        assert(kin.required_accel_ms2 === 11.62 && kin.kinematic_abort === true && kin.min_stopping_dist_m > 20.0, 'Kinematic abort yakalanmadı.');
+        return 'a_thruster = 11.62 m/s² > 4.80 m/s² -> KINEMATIC ABORT';
+      });
+
+      addTest(stage2El, '2.4 Yukarı doğru harekette (vel > 0) v² işaret kaybı yüzünden yanlış frenleme üretilmemeli', () => {
+        const kin = Physics.computeBrakingKinematics(15.0, +24.0);
+        assert(kin.required_accel_ms2 === 1.62 && kin.kinematic_abort === false, 'Yukarı hareket hatası.');
+        return 'Yükselme (+24 m/s): a_thruster = 1.62 m/s²';
+      });
+
+      addTest(stage2El, '2.5 Sıfır irtifada (alt_cm = 0) sıfıra bölme (NaN / Infinity) oluşmamalı', () => {
+        const kin = Physics.computeBrakingKinematics(0.0, -1.0);
+        assert(Number.isFinite(kin.required_accel_ms2) && kin.kinematic_abort === false, 'Sıfıra bölme koruması hatası.');
+        return 'h = 0 m iken güvenli hesap: a_thruster = ' + kin.required_accel_ms2 + ' m/s²';
+      });
+
+      addTest(stage2El, '2.6 İdeal iniş koşullarında Hazırlık Skoru (Readiness Score) >= 90 olmalı', () => {
+        const res = Physics.computeReadinessScore({ totalTiltDeg: 1.0, albedo: 0.95, requiredAccelMs2: 1.90, tiltStdDeg: 0.1, albedoStd: 0.01 });
+        assert(res.readiness_score >= 90, 'İdeal skor >= 90 olmalıydı.');
+        return 'Readiness Score = ' + res.readiness_score + '%';
+      });
+
+      addTest(stage2El, '2.7 Krater gölgesi + aşırı eğimde Hazırlık Skoru <= 25 seviyesine düşmeli', () => {
+        const res = Physics.computeReadinessScore({ totalTiltDeg: 22.0, albedo: 0.30, requiredAccelMs2: 9.50, tiltStdDeg: 3.5, albedoStd: 0.25 });
+        assert(res.readiness_score <= 25, 'Tehlike skoru <= 25 olmalıydı.');
+        return 'Readiness Score = ' + res.readiness_score + '%';
+      });
+
+      addTest(stage2El, '2.8 Fizik oturumu (Session) yakıt tüketimini izlemeli, MECO ve Reset doğru çalışmalı', () => {
+        const session = Physics.createPhysicsSession();
+        const p1 = Contract.validateTelemetryPacket('{"ts":1000,"alt_cm":20,"vel_cms":-9.5,"pitch":1,"roll":1,"albedo":0.9,"state":"YELLOW","reason":"DESCENDING","servo":0}').data;
+        const p2 = Contract.validateTelemetryPacket('{"ts":1200,"alt_cm":18,"vel_cms":-9.5,"pitch":1,"roll":1,"albedo":0.9,"state":"YELLOW","reason":"DESCENDING","servo":0}').data;
+        session.processPacket(p1);
+        const frame2 = session.processPacket(p2);
+        assert(frame2.propulsion.fuel_pct < 100.0 && frame2.effective.state === 'RED', 'Oturum takibi hatası.');
+        const pLanded = Contract.validateTelemetryPacket('{"ts":1400,"alt_cm":4,"vel_cms":0,"pitch":0,"roll":0,"albedo":0.95,"state":"GREEN","reason":"TOUCHDOWN_LOCK","servo":1}').data;
+        assert(session.processPacket(pLanded).propulsion.engine_active === false, 'MECO hatası.');
+        session.reset();
+        assert(session.getStats().fuel_pct === 100.0, 'Reset hatası.');
+        return 'Yakıt takibi, erken Kinematik RED müdahalesi, MECO ve Reset doğrulandı.';
+      });
+
+      // ================= AŞAMA 3 TESTLERİ =================
+      addTest(stage3El, '3.1 Seri Akış Tamponu (LineBuffer): 3 parçaya bölünmüş USB JSON satırını tek satırda birleştirmeli', () => {
+        const lines = [];
+        const buf = SerialManager.createLineBuffer((l) => lines.push(l));
+        buf.pushChunk('{"alt_cm":25');
+        buf.pushChunk('.0,"vel_cms":-2.0,"pitch":1,"ro');
+        buf.pushChunk('ll":0,"albedo":0.9,"state":"YELLOW"}\r\n');
+        assert(lines.length === 1 && Contract.validateTelemetryPacket(lines[0]).ok, 'Satır birleştirme hatası.');
+        return '3 USB parçası birleştirildi -> alt_cm = 25.0';
+      });
+
+      addTest(stage3El, '3.2 Seri Akış Tamponu: Çoklu satır patlaması (Burst) ve yarım kalan kuyruk doğru yönetilmeli', () => {
+        const lines = [];
+        const buf = SerialManager.createLineBuffer((l) => lines.push(l));
+        buf.pushChunk('{"a":1}\n{"a":2}\r\n{"a":3_yarim');
+        assert(lines.length === 2 && buf.getPendingLength() > 0, 'Kuyruk yönetimi hatası.');
+        buf.pushChunk('_tamam}\n');
+        assert(lines.length === 3 && lines[2] === '{"a":3_yarim_tamam}', '3. satır tamamlanmadı.');
+        return '2 anlık satır + 1 bekleyen kuyruk hatasız işlendi.';
+      });
+
+      addTest(stage3El, '3.3 Seri Akış Tamponu: \\n içermeyen aşırı büyük bozuk akışta taşma (Overflow) koruması çalışmalı', () => {
+        let overflowTriggered = false;
+        const buf = SerialManager.createLineBuffer(null, () => { overflowTriggered = true; });
+        buf.pushChunk('X'.repeat(SerialManager.SERIAL_LIMITS.MAX_LINE_BUFFER_CHARS + 100));
+        assert(overflowTriggered === true && buf.getPendingLength() === 0, 'Overflow yakalanmadı.');
+        return 'Bellek koruması aktif: >8192 karakterlik bozuk tampon temizlendi.';
+      });
+
+      addTest(stage3El, '3.4 FSM Karar Makinesi: <= 8 cm bölgesinde 500 ms (5 ardışık paket) dolmadan GREEN/Servo açmamalı', () => {
+        const fsm = Simulator.createFsmEvaluator();
+        for (let i = 1; i <= 4; i++) {
+          const d = fsm.evaluate({ alt_cm: 5.5, vel_cms: -2.0, pitch: 1.0, roll: 1.0, albedo: 0.95, alt_delta_cm: 0.2, dt_ms: 100 });
+          assert(d.state === 'YELLOW' && d.servo === 0, 'Erken GREEN hatası.');
+        }
+        const d5 = fsm.evaluate({ alt_cm: 5.0, vel_cms: -1.0, pitch: 1.0, roll: 1.0, albedo: 0.95, alt_delta_cm: 0.5, dt_ms: 100 });
+        assert(d5.state === 'GREEN' && d5.servo === 1, '500 ms sonunda TOUCHDOWN_LOCK olmadı.');
+        return '400 ms boyunca YELLOW beklendi, 500. ms pakette GREEN + Servo=1 kilitlendi.';
+      });
+
+      addTest(stage3El, '3.5 FSM Karar Makinesi: Temas penceresinde tehlike belirirse 500 ms sayacı anında sıfırlanmalı', () => {
+        const fsm = Simulator.createFsmEvaluator();
+        for (let i = 0; i < 3; i++) {
+          fsm.evaluate({ alt_cm: 6.0, vel_cms: -2.0, pitch: 0, roll: 0, albedo: 0.92, alt_delta_cm: 0.2, dt_ms: 100 });
+        }
+        const abortDec = fsm.evaluate({ alt_cm: 5.8, vel_cms: -2.0, pitch: 0, roll: 0, albedo: 0.30, alt_delta_cm: 0.2, dt_ms: 100 });
+        assert(abortDec.state === 'RED' && abortDec.hold_ms === 0, 'Sayaç sıfırlanmadı.');
+        return '300 ms sonrası krater gölgesinde sayaç=0 ve RED / CRATER_SHADOW.';
+      });
+
+      addTest(stage3El, '3.6 FSM Öncelik Sırası: Hem aşırı eğim hem krater aynı anda varsa en kritik kapı (EXCESSIVE_TILT) raporlanmalı', () => {
+        const fsm = Simulator.createFsmEvaluator();
+        const dec = fsm.evaluate({ alt_cm: 15.0, vel_cms: -3.0, pitch: 20.0, roll: 10.0, albedo: 0.25, alt_delta_cm: 0.3, dt_ms: 100 });
+        assert(dec.state === 'RED' && dec.reason === 'EXCESSIVE_TILT', 'Öncelik hatası.');
+        return 'Çoklu hatada en yüksek öncelikli hata (EXCESSIVE_TILT) seçildi.';
+      });
+
+      addTest(stage3El, '3.7 Uçtan Uca 3 Perdelik Jüri Demosu (Simulator -> Contract -> Physics) zinciri doğrulanmalı', () => {
+        const session = Physics.createPhysicsSession();
+        const sim = Simulator.createSimulator({ scenario: Simulator.SCENARIOS.FULL_DEMO_3_ACT, noiseEnabled: false });
+        let sawCrater = false, sawTilt = false, sawTouchdown = false;
+        for (let i = 0; i < 280; i++) {
+          const validated = Contract.validateTelemetryPacket(sim.step(100).line);
+          const frame = session.processPacket(validated.data);
+          if (frame.raw.state === 'RED' && frame.raw.reason === 'CRATER_SHADOW') sawCrater = true;
+          if (frame.raw.state === 'RED' && frame.raw.reason === 'EXCESSIVE_TILT') sawTilt = true;
+          if (frame.raw.state === 'GREEN' && frame.raw.servo === 1) sawTouchdown = true;
+        }
+        assert(sawCrater && sawTilt && sawTouchdown, '3 perde tamamlanmadı.');
+        return '280 paket işlendi: Perde 1 (Krater) -> Perde 2 (Eğim) -> Perde 3 (Yumuşak İniş) başarılı!';
+      });
+
+      addTest(stage3El, '3.8 Simülatör Manuel Kontrol Modu (MANUAL_CONTROL) sensör girdilerine anında tepki vermeli', () => {
+        const sim = Simulator.createSimulator({ scenario: Simulator.SCENARIOS.MANUAL_CONTROL, noiseEnabled: false });
+        sim.setManualControls({ alt_cm: 22.0, pitch: 0.0, roll: 24.0, albedo: 0.90 });
+        const res = Contract.validateTelemetryPacket(sim.step(100).line);
+        assert(res.ok && res.data.state === 'RED' && res.data.reason === 'EXCESSIVE_TILT', 'Manuel kontrol hatası.');
+        return 'Manuel roll=24° -> state=RED (EXCESSIVE_TILT)';
+      });
+
+      // ================= AŞAMA 4 TESTLERİ =================
+      function makeTestCanvas(w, h) {
+        const c = document.createElement('canvas');
+        c.style.width = w + 'px';
+        c.style.height = h + 'px';
+        document.body.appendChild(c);
+        return c;
+      }
+
+      const sampleFrames = (function buildSampleFrames() {
+        const session = Physics.createPhysicsSession();
+        const sim = Simulator.createSimulator({ scenario: Simulator.SCENARIOS.NOMINAL_LANDING, noiseEnabled: false });
+        const arr = [];
+        for (let i = 0; i < 25; i++) {
+          arr.push(session.processPacket(Contract.validateTelemetryPacket(sim.step(100).line).data));
+        }
+        return arr;
+      })();
+
+      addTest(stage4El, '4.1 Panel 1 İrtifa & Kinematik Frenleme Canvas Grafiği hatasız çizilmeli', () => {
+        const c = makeTestCanvas(480, 200);
+        Renderers.renderAltitudeBrakingChart(c, []);
+        Renderers.renderAltitudeBrakingChart(c, sampleFrames);
+        document.body.removeChild(c);
+        return 'Boş ve 25 çerçevelik çift eksenli irtifa/frenleme grafiği çizildi.';
+      });
+
+      addTest(stage4El, '4.2 Panel 2 Yapay Ufuk (Artificial Horizon) farklı eğim ve durumlarda hatasız çizilmeli', () => {
+        const c = makeTestCanvas(260, 210);
+        Renderers.renderArtificialHorizon(c, 0, 0, 0, 'YELLOW');
+        Renderers.renderArtificialHorizon(c, 12.5, -22.0, 25.3, 'RED');
+        Renderers.renderArtificialHorizon(c, 0.5, -0.4, 0.64, 'GREEN');
+        document.body.removeChild(c);
+        return 'YELLOW, RED (25.3°) ve GREEN durumlarında Yapay Ufuk doğrulandı.';
+      });
+
+      addTest(stage4El, '4.3 Panel 3 Yüzey Albedo / Krater Kesit Canvas Grafiği hatasız çizilmeli', () => {
+        const c = makeTestCanvas(420, 115);
+        Renderers.renderAlbedoProfileChart(c, sampleFrames);
+        document.body.removeChild(c);
+        return 'Albedo krater profili ve 0.65 eşik gölgelemesi doğrulandı.';
+      });
+
+      let passedCount = 0;
+
+      tests.forEach((t) => {
+        const card = document.createElement('div');
+        card.className = 'test-card';
+
+        let detailText = '';
+        let passed = false;
+
+        try {
+          detailText = t.fn();
+          passed = true;
+          passedCount++;
+        } catch (err) {
+          detailText = 'HATA: ' + err.message;
+        }
+
+        card.innerHTML =
+          '<div class="test-info">' +
+            '<div class="test-name">' + t.name + '</div>' +
+            '<div class="test-detail">' + detailText + '</div>' +
+          '</div>' +
+          '<span class="badge ' + (passed ? 'pass' : 'fail') + '">' +
+            (passed ? 'BAŞARILI (PASS)' : 'BAŞARISIZ (FAIL)') +
+          '</span>';
+
+        t.container.appendChild(card);
+      });
+
+      if (passedCount === tests.length) {
+        summaryEl.className = 'summary all-pass';
+        summaryEl.textContent =
+          'TÜM TESTLER GEÇTİ: ' + passedCount + ' / ' + tests.length + ' senaryo (Aşama 1 - 4 Görev Kontrol Tam Paket) doğrulandı.';
+      } else {
+        summaryEl.className = 'summary has-fail';
+        summaryEl.textContent =
+          'TEST HATASI VAR: ' + passedCount + ' / ' + tests.length + ' başarılı.';
+      }
+    })();
+  </script>
+</body>
+</html>

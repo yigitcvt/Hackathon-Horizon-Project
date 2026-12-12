@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AYAP-2 Görev Kontrol Merkezi — Otonom Ay Yumuşak İniş Sistemi</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    /* Sadeleştirilmiş 2x2 Canlı Telemetri Yerleşimi */
+    .realtime-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      color: #7dd3fc;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      white-space: nowrap;
+    }
+
+    .realtime-pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+    }
+
+    .banner-stat-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .dashboard-grid {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 16px !important;
+    }
+
+    .dashboard-grid > .panel {
+      grid-column: auto !important;
+      grid-row: auto !important;
+      grid-area: auto !important;
+    }
+
+    /* JS uyumluluğu için görünmez tutulan eski DOM elemanları */
+    .js-compat-hidden {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+      width: 400px;
+      height: 200px;
+      visibility: hidden;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    @media (max-width: 960px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ÜST BAŞLIK & CANLI VERİ KUMANDA ÇUBUĞU -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="mission-emblem">AY2</div>
+        <div>
+          <h1 class="brand-title">AYAP-2 OTONOM AY İNİŞ &amp; TEHLİKE ÖNLEME SİSTEMİ</h1>
+          <p class="brand-subtitle">Hardware-in-the-Loop (HIL) Görev Kontrol ve Karar Destek Merkezi</p>
+        </div>
+      </div>
+
+      <div class="controls-group">
+        <div id="source-pill" class="source-pill">
+          <span class="source-dot"></span>
+          <span id="source-text">KAYNAK: ESP32-S3 BEKLENİYOR</span>
+        </div>
+
+        <div class="realtime-pill" title="ESP32-S3 üzerinden anlık 10 Hz sensör verisi okunur">
+          <span class="realtime-pill-dot"></span>
+          <span>MOD: GERÇEK ZAMANLI VERİ OKUMA</span>
+        </div>
+
+        <button id="btn-sim-toggle" class="btn-primary" type="button">Duraklat</button>
+        <button id="btn-reset" type="button">Sıfırla</button>
+        <button id="btn-export-csv" type="button" title="Uçuş telemetrisini CSV olarak kaydet">CSV İndir</button>
+        <button id="btn-usb" class="btn-usb" type="button">ESP32-S3 USB Bağla</button>
+      </div>
+    </header>
+
+    <!-- ÜST RENK KODLU UÇUŞ DURUM BANDI -->
+    <section id="status-banner" class="status-banner state-yellow">
+      <div class="banner-main">
+        <span id="banner-state-tag" class="state-tag">DESCENT ACTIVE</span>
+        <div>
+          <div id="banner-headline" class="banner-headline">SİSTEM BAŞLATILIYOR...</div>
+          <div id="banner-subtext" class="banner-subtext">Telemetri akışı bekleniyor (10 Hz, 115200 baud)</div>
+        </div>
+      </div>
+
+      <div class="banner-metrics">
+        <div class="banner-stat">
+          <div class="banner-stat-label">Anlık İrtifa (HC-SR04)</div>
+          <div id="kpi-lunar-alt" class="banner-stat-value">-- m</div>
+          <div id="kpi-table-alt" class="banner-stat-sub">Masaüstü: -- cm</div>
+        </div>
+        <div class="banner-stat">
+          <div class="banner-stat-label">İniş Hazırlık Skoru</div>
+          <div id="stat-readiness" class="banner-stat-value">--%</div>
+        </div>
+        <div class="banner-stat">
+          <div class="banner-stat-label">İtici Yakıt Marjı</div>
+          <div id="stat-fuel" class="banner-stat-value">100.0%</div>
+        </div>
+        <div class="banner-stat">
+          <div class="banner-stat-label">Telemetri Hızı</div>
+          <div id="stat-packet-rate" class="banner-stat-value">10 Hz</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 PANELLİ (2x2) SADELEŞTİRİLMİŞ GÖREV KONTROL EKRANI -->
+    <main class="dashboard-grid">
+      <!-- PANEL 1 (SOL ÜST): ARAÇ TUTUMU (CANLI EĞİM & DENGE GÖSTERGESİ) -->
+      <section class="panel panel-attitude">
+        <div class="panel-header">
+          <h2 class="panel-title">1. Araç Tutumu (Canlı Eğim &amp; Denge Göstergesi)</h2>
+          <span class="panel-tag">MPU6050 3D IMU — Canlı</span>
+        </div>
+
+        <div class="canvas-wrap horizon-wrap">
+          <canvas id="canvas-horizon"></canvas>
+        </div>
+
+        <div class="attitude-readouts">
+          <div class="mini-stat">
+            <span>Pitch</span>
+            <strong id="val-pitch">0.0°</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Roll</span>
+            <strong id="val-roll">0.0°</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Bileşke (θ)</span>
+            <strong id="val-total-tilt">0.0°</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Titreşim (σ)</span>
+            <strong id="val-jitter">0.00°</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 2 (SAĞ ÜST): 3 GÜVENLİK KAPISI VE SERVO -->
+      <section class="panel panel-gates">
+        <div class="panel-header">
+          <h2 class="panel-title">2. Güvenlik Kapıları &amp; Mekanizma</h2>
+          <span class="panel-tag">Otonom 3-Parametre FSM</span>
+        </div>
+
+        <div class="gates-list">
+          <div id="gate-tilt" class="gate-item gate-ok">
+            <div>
+              <div class="gate-name">EĞİM KAPISI (MPU6050)</div>
+              <div id="gate-tilt-detail" class="gate-detail">θ = 0.0° (Güvenli &lt;= 15.0° | İptal &gt; 28.0°)</div>
+            </div>
+            <span id="gate-tilt-badge" class="gate-badge">GEÇTİ</span>
+          </div>
+
+          <div id="gate-albedo" class="gate-item gate-ok">
+            <div>
+              <div class="gate-name">KRATER GÖLGE KAPISI (LDR)</div>
+              <div id="gate-albedo-detail" class="gate-detail">A = 0.94 (Eşik &gt;= 0.65)</div>
+            </div>
+            <span id="gate-albedo-badge" class="gate-badge">GEÇTİ</span>
+          </div>
+
+          <div id="gate-terrain" class="gate-item gate-ok">
+            <div>
+              <div class="gate-name">YAKINLIK &amp; ENGEL KAPISI (HC-SR04)</div>
+              <div class="gate-detail">Güvenli Mesafe &gt;= 10.0 cm</div>
+            </div>
+            <span id="gate-terrain-badge" class="gate-badge">GEÇTİ</span>
+          </div>
+
+          <!-- Hız & Kinematik kapısı JS uyumluluğu için gizli tutulur -->
+          <div id="gate-speed" class="gate-item gate-ok" style="display: none;">
+            <div>
+              <div class="gate-name">HIZ &amp; KİNEMATİK FREN KAPISI</div>
+              <div id="gate-speed-detail" class="gate-detail">Devre Dışı</div>
+            </div>
+            <span id="gate-speed-badge" class="gate-badge">GEÇTİ</span>
+          </div>
+        </div>
+
+        <div id="servo-box" class="servo-box">
+          <div>
+            <div class="gate-name">Microservo İniş Ayağı (SG90)</div>
+            <div class="gate-detail">İrtifa &lt;= 20 cm (400 ms Onay ile Açılır)</div>
+          </div>
+          <span id="servo-status-pill" class="servo-status-pill">KİLİTLİ (LOCKED)</span>
+        </div>
+      </section>
+
+      <!-- PANEL 3 (SOL ALT): YÜZEY ALBEDO / KRATER GÖLGE TARAYICI -->
+      <section class="panel panel-albedo">
+        <div class="panel-header">
+          <h2 class="panel-title">3. Yüzey Albedo / Krater Gölge Tarayıcı</h2>
+          <span id="albedo-tag" class="panel-tag">Albedo İndeksi: --</span>
+        </div>
+
+        <div class="albedo-meter-box">
+          <div class="albedo-bar-track">
+            <div class="albedo-threshold-mark" title="0.65 Krater Gölge Eşiği"></div>
+            <div id="albedo-needle" class="albedo-needle" style="left: 62%;"></div>
+          </div>
+          <div class="albedo-scale-labels">
+            <span>0.00 (Karanlık Krater)</span>
+            <span>0.65 (Eşik)</span>
+            <span>1.00 (Düz Ay Regoliti)</span>
+            <span>1.50</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap albedo-wrap">
+          <canvas id="canvas-albedo"></canvas>
+        </div>
+      </section>
+
+      <!-- PANEL 4 (SAĞ ALT): ZAMAN DAMGALI GÖREV OLAY GÜNLÜĞÜ -->
+      <section class="panel panel-log">
+        <div class="panel-header">
+          <h2 class="panel-title">4. Görev Olay Günlüğü (Mission Event Log)</h2>
+          <span class="panel-tag">Durum Geçiş Kaydedici</span>
+        </div>
+
+        <div id="event-log" class="event-log"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- JS MODÜLLERİNİN HATA VERMEMESİ İÇİN GÖRÜNMEZ UYUMLULUK BLOĞU -->
+  <div class="js-compat-hidden" aria-hidden="true">
+    <select id="scenario-select">
+      <option value="FULL_DEMO_3_ACT">FULL_DEMO_3_ACT</option>
+      <option value="MANUAL_CONTROL">MANUAL_CONTROL</option>
+      <option value="NOMINAL_LANDING">NOMINAL_LANDING</option>
+      <option value="CRATER_ABORT">CRATER_ABORT</option>
+      <option value="FAST_KINEMATIC_ABORT">FAST_KINEMATIC_ABORT</option>
+    </select>
+
+    <section id="manual-drawer">
+      <button id="preset-level" type="button"></button>
+      <button id="preset-crater" type="button"></button>
+      <button id="preset-tilt" type="button"></button>
+      <button id="preset-touchdown" type="button"></button>
+      <strong id="val-slider-alt">35.0 cm</strong>
+      <input id="slider-alt" type="range" min="1" max="60" step="0.5" value="35" />
+      <strong id="val-slider-pitch">0°</strong>
+      <input id="slider-pitch" type="range" min="-30" max="30" step="1" value="0" />
+      <strong id="val-slider-roll">0°</strong>
+      <input id="slider-roll" type="range" min="-30" max="30" step="1" value="0" />
+      <strong id="val-slider-albedo">0.94</strong>
+      <input id="slider-albedo" type="range" min="0.10" max="1.20" step="0.02" value="0.94" />
+    </section>
+
+    <div id="kpi-lunar-vel"></div>
+    <div id="kpi-table-vel"></div>
+    <div id="kpi-thruster"></div>
+    <div id="kpi-thrust-pct"></div>
+    <div id="kpi-stop-dist"></div>
+    <div id="kpi-ttf"></div>
+    <canvas id="canvas-altitude" width="400" height="200"></canvas>
+  </div>
+
+  <!-- Sıralı Modül Yüklemesi (Sunucusuz file:// protokolü ile %100 uyumlu) -->
+  <script src="js/contract.js"></script>
+  <script src="js/physics_engine.js"></script>
+  <script src="js/simulator.js"></script>
+  <script src="js/serial_manager.js"></script>
+  <script src="js/ui_renderers.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AYAP-2 Görsel Breadboard Kurulum Kılavuzu (v2 — Doğrulanmış)</title>
+  <style>
+    :root {
+      --bg: #070c18;
+      --panel: #0f172a;
+      --card: #16223d;
+      --border: #263861;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 56px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+    }
+    body.shot-mode { padding: 0; }
+    .container { max-width: 1320px; margin: 0 auto; }
+    .header-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    h1 { margin: 0 0 4px; font-size: 1.45rem; color: var(--cyan); }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .box {
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      border: 1px solid;
+    }
+    .box-info { background: rgba(56, 189, 248, 0.10); border-color: rgba(56, 189, 248, 0.45); }
+    .box-warn { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.55); }
+    .box-danger { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.6); }
+    .box-ok { background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.6); }
+    .box strong.t-info { color: #7dd3fc; }
+    .box strong.t-warn { color: #fbbf24; }
+    .box strong.t-danger { color: #f87171; }
+    .box strong.t-ok { color: #4ade80; }
+    .box ul { margin: 6px 0 0; padding-left: 20px; }
+    .box li { margin: 2px 0; }
+    details summary { cursor: pointer; font-weight: 700; }
+    .val-list { margin-top: 8px; font-family: Consolas, monospace; font-size: 0.8rem; }
+    .val-list div { padding: 1px 0; }
+    .val-pass { color: #86efac; }
+    .val-fail { color: #fca5a5; font-weight: 700; }
+    .step-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      background: rgba(7, 12, 24, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .nav-btn, .btn-download {
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 8px 13px;
+    }
+    .nav-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .nav-btn:hover { background: #1d335c; border-color: var(--cyan); color: #7dd3fc; }
+    .btn-download { background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.55); color: #86efac; }
+    .btn-download:hover { background: rgba(34, 197, 94, 0.28); }
+    .step-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 26px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+    .step-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .step-title { margin: 0; font-size: 1.2rem; color: #7dd3fc; }
+    .step-desc { margin: 3px 0 0; font-size: 0.88rem; color: var(--muted); }
+    .svg-frame {
+      width: 100%;
+      background: #0b1325;
+      border: 1px solid #223357;
+      border-radius: 10px;
+      overflow-x: auto;
+      padding: 6px;
+    }
+    .svg-frame svg { width: 100%; min-width: 980px; height: auto; display: block; }
+    body.shot-mode svg { width: 1275px; height: 575px; display: block; }
+    .hover-inspector {
+      margin-top: 8px;
+      padding: 7px 12px;
+      border-radius: 7px;
+      background: #080d1a;
+      border: 1px solid var(--border);
+      font-family: Consolas, monospace;
+      font-size: 0.83rem;
+      color: #bae6fd;
+      min-height: 34px;
+    }
+    .wire-checklist {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 9px;
+    }
+    label.check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    label.check-row.done { border-color: rgba(34, 197, 94, 0.6); background: rgba(34, 197, 94, 0.11); }
+    label.check-row input { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--green); }
+    .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+    code {
+      font-family: Consolas, monospace;
+      background: rgba(0, 0, 0, 0.38);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #fde68a;
+    }
+    #validation-raw { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container" id="main-container">
+    <div class="header-box">
+      <div>
+        <h1>AYAP-2 Görsel Breadboard Kurulum Kılavuzu — v2 (Doğrulanmış)</h1>
+        <p class="subtitle">
+          Breadboard yatay, <strong>sol uç = 63. sütun</strong>, <strong>sağ uç = 1. sütun</strong>. Tüm şerit ve parça bağlantıları
+          <strong>1–30. sütunlar</strong> arasında toplandı.
+        </p>
+      </div>
+      <button id="btn-download-all" class="btn-download" type="button">Tam Devre Fotoğrafını (.PNG) İndir</button>
+    </div>
+
+    <div id="validation-box" class="box box-info">Otomatik doğrulama çalışıyor...</div>
+
+    <div class="box box-danger">
+      <strong class="t-danger">Önce bunu kontrol et: YD-ESP32-S3'te 5V pini (5Vin) çoğu zaman elektrik VERMEZ.</strong>
+      <ul>
+        <li>Bu kartta USB'nin 5V'u ile <code>5Vin</code> pini arasında bir diyot var. Kartın üstündeki <code>IN-OUT</code> lehim pedleri birleştirilmeden <code>5Vin</code> pininden 5V çıkmaz. Yani <strong>Alt Kırmızı (+) şerit boş kalır.</strong></li>
+        <li><strong>Test:</strong> Multimetreyi DC Volt'a al. Kırmızı ucu Alt Kırmızı (+) şeride, siyah ucu bir Mavi (−) şeride değdir. <strong>4.5–5V</strong> görüyorsan sorun yok.</li>
+        <li><strong>0V veya 2V civarı görüyorsan:</strong> <code>IN-OUT</code> pedlerine küçük bir lehim damlası koyun (hackathon lehim masası). O zaman bir daha <code>5Vin</code> pinine harici güç vermeyin.</li>
+        <li><strong>Lehim yapamıyorsan geçici çözüm:</strong> HC-SR04'ün Vcc kablosunu Üst Kırmızı (+) 3.3V şeride tak. Bu durumda Echo çıkışı zaten 3.3V olur, R1/R2 dirençlerine gerek kalmaz; Mor kabloyu doğrudan ESP32 “5” pinine tak. (Bazı HC-SR04'ler 3.3V'ta çalışmaz, “HC-SR04P” yazanlar çalışır.) Servo için 5V şarttır.</li>
+      </ul>
+    </div>
+
+    <div class="box box-info">
+      <strong class="t-info">ESP32 tarafındaki uçlar nasıl takılır?</strong>
+      <ul>
+        <li>Bu kılavuzda ESP32 kablolarının ucu her zaman <strong>pin yazısıyla</strong> verilir (ör. ESP32 “8” pini). Kartın üstünde pinlerin yanında bu sayılar yazıyor.</li>
+        <li>Kart breadboard'daysa ve pinin önünde boş delik varsa kabloyu o deliğe tak. YD-ESP32-S3 breadboard'un tüm genişliğini kapattığı için çoğu zaman boş delik kalmaz. O durumda <strong>dişi-erkek kablo</strong> kullan: dişi ucu doğrudan ESP32 pinine, erkek ucu breadboard'daki deliğe.</li>
+        <li>Breadboard tarafındaki delikler (30a, 28b, 24c ...) kartın nerede durduğundan bağımsızdır, aynen geçerlidir.</li>
+      </ul>
+    </div>
+
+    <div class="box box-warn">
+      <strong class="t-warn">Önceki sürüme göre değişenler (1–3. adımları taktıysan sadece bunları düzelt):</strong>
+      <ul>
+        <li><strong>Şerit delikleri:</strong> Kırmızı/mavi şeritlerde delikler 5'erli gruplardır, gruplar arasında boşluk vardır. <strong>25 ve 19</strong> hizasında delik yok.</li>
+        <li><strong>2C / 2D</strong> (MPU6050 VCC/GND): 25 hizası → <strong>27 hizası</strong>.</li>
+        <li><strong>3A</strong> (HC-SR04 Vcc): 25 hizası → <strong>27 hizası</strong>.</li>
+        <li><strong>R2</strong> (Echo'nun 2. direnci): Eski yeri (22e → alt şerit) fiziksel olarak yetişmiyordu. Yeni: <strong>22d ↔ 20d</strong>, ayrıca kısa siyah kablo <strong>20a → Üst Mavi (−)</strong> (yeni kablo 3E). Eski 3E artık <strong>3F</strong>.</li>
+        <li><strong>OLED pin sırası</strong> senin modülündeki gibi düzeltildi: <code>VCC GND SCL SDA</code> (delikler değişmedi).</li>
+        <li>Bölünmüş şeritli breadboard'larda sorun çıkmasın diye bütün şerit bağlantıları <strong>1–30</strong> arasına alındı. 4., 5. ve 6. adımlar baştan, takılabilir şekilde yeniden düzenlendi.</li>
+      </ul>
+    </div>
+
+    <nav class="step-nav" id="step-nav"></nav>
+    <div id="steps-container"></div>
+    <pre id="validation-raw"></pre>
+  </div>
+
+  <script>
+    (function buildVisualWiringManual() {
+      'use strict';
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      // ---------------------------------------------------------------
+      // 1) config.h ile birebir aynı pin haritası (firmware referansı)
+      // ---------------------------------------------------------------
+      const PINS = Object.freeze({
+        SDA: '8', SCL: '9', TRIG: '4', ECHO: '5', LDR: '6',
+        LED_R: '10', LED_Y: '11', LED_G: '12', SERVO: '13', BUZZER: '15',
+      });
+
+      // YD-ESP32-S3 sağ pin sırası (USB ucundan anten ucuna). Çizimde kart 63..42. sütunlarda.
+      const ESP_TOP = [
+        { col: 63, label: 'GND' }, { col: 62, label: '5Vin' }, { col: 61, label: '14' },
+        { col: 60, label: '13' }, { col: 59, label: '12' }, { col: 58, label: '11' },
+        { col: 57, label: '10' }, { col: 56, label: '9' }, { col: 55, label: '46' },
+        { col: 54, label: '3' }, { col: 53, label: '8' }, { col: 52, label: '18' },
+        { col: 51, label: '17' }, { col: 50, label: '16' }, { col: 49, label: '15' },
+        { col: 48, label: '7' }, { col: 47, label: '6' }, { col: 46, label: '5' },
+        { col: 45, label: '4' }, { col: 44, label: 'RST' }, { col: 43, label: '3V3' },
+        { col: 42, label: '3V3' },
+      ];
+      const ESP_COL_MIN = 42;
+      const ESP_COL_MAX = 63;
+      const ESP_BY_LABEL = {};
+      ESP_TOP.forEach((p) => {
+        (ESP_BY_LABEL[p.label] = ESP_BY_LABEL[p.label] || []).push(p.col);
+      });
+
+      // ---------------------------------------------------------------
+      // 2) Breadboard geometrisi
+      // ---------------------------------------------------------------
+      const ROW_Y = {
+        topPlus: 240, topMinus: 258,
+        a: 300, b: 317, c: 334, d: 351, e: 368,
+        f: 404, g: 421, h: 438, i: 455, j: 472,
+        botPlus: 514, botMinus: 532,
+      };
+      // Fiziksel mesafe (0.1 inç birimi) — parça bacaklarının yetişip yetişmediğini kontrol için
+      const ROW_UNIT = {
+        topPlus: -3, topMinus: -2,
+        a: 0, b: 1, c: 2, d: 3, e: 4,
+        f: 7, g: 8, h: 9, i: 10, j: 11,
+        botPlus: 13, botMinus: 14,
+      };
+      const RAIL_INFO = {
+        topPlus: { name: 'Üst Kırmızı (+) şerit', net: '3.3V' },
+        topMinus: { name: 'Üst Mavi (−) şerit', net: 'GND' },
+        botPlus: { name: 'Alt Kırmızı (+) şerit', net: '5V' },
+        botMinus: { name: 'Alt Mavi (−) şerit', net: 'GND' },
+      };
+      const RAIL_MAX_COL = 30;
+
+      function colX(col) { return 88 + (63 - col) * 17.5; }
+      // Şerit delikleri 5'li gruplar: 2-6, 8-12, 14-18, 20-24, 26-30, ... (7, 13, 19, 25, 31 ... boşluk)
+      function railHole(col) { return col >= 2 && col <= 60 && col % 6 !== 1; }
+
+      // ---------------------------------------------------------------
+      // 3) Harici modüller (breadboard dışında, kablo ile bağlanan)
+      // ---------------------------------------------------------------
+      const MOD_PIN_Y = 162;
+      const MODULES = {
+        MPU: { name: 'MPU6050', pins: { VCC: 470, GND: 495, SCL: 520, SDA: 545 }, label: {} },
+        OLED: { name: 'OLED ekran', pins: { VCC: 705, GND: 730, SCL: 755, SDA: 780 }, label: {} },
+        HC: { name: 'HC-SR04', pins: { VCC: 965, TRIG: 995, ECHO: 1025, GND: 1055 }, label: { VCC: 'Vcc', TRIG: 'Trig', ECHO: 'Echo', GND: 'Gnd' } },
+        SERVO: { name: 'Lineer servo', pins: { GND: 120, '5V': 145, SIG: 170 }, label: { GND: 'GND (kahve/siyah)', '5V': '5V (kırmızı)', SIG: 'Sinyal (turuncu/sarı)' } },
+      };
+
+      // ---------------------------------------------------------------
+      // 4) ADIMLAR — tüm kablolar ve parçalar
+      //    Uç tipleri: {esp:'8'} | {hole:'30a'} | {rail:'topPlus', col:29} | {mod:'MPU', pin:'SDA'}
+      // ---------------------------------------------------------------
+      const STEPS = [
+        {
+          step: 1,
+          title: 'Adım 1: Ana Güç Hatları (4 kablo)',
+          desc: 'Şeritlere elektrik veriyoruz: Üst Kırmızı (+) = 3.3V, Üst Mavi (−) = GND, Alt Kırmızı (+) = 5V, Alt Mavi (−) = GND.',
+          modules: [],
+          parts: [],
+          wires: [
+            { id: '1A', color: '#ef4444', colorName: 'Kırmızı', from: { esp: '3V3' }, to: { rail: 'topPlus', col: 29 }, c: [0, -10] },
+            { id: '1B', color: '#64748b', colorName: 'Siyah', from: { esp: 'GND' }, to: { rail: 'topMinus', col: 29 }, c: [0, -40] },
+            { id: '1C', color: '#64748b', colorName: 'Siyah', from: { rail: 'topMinus', col: 3 }, to: { rail: 'botMinus', col: 3 }, c: [55, 175], note: 'üst ve alt GND şeritlerini birleştirir' },
+            { id: '1D', color: '#f97316', colorName: 'Turuncu', from: { esp: '5Vin' }, to: { rail: 'botPlus', col: 29 }, c: [0, 250], note: '5V testi için yukarıdaki kırmızı kutuya bak' },
+          ],
+        },
+        {
+          step: 2,
+          title: 'Adım 2: MPU6050 + 0.96" OLED (ortak I2C durağı)',
+          desc: '30. sütun SDA durağı (ESP32 “8”), 28. sütun SCL durağı (ESP32 “9”). Aynı sütundaki a-b-c-d-e delikleri içeriden birbirine bağlıdır.',
+          modules: ['MPU', 'OLED'],
+          parts: [
+            { type: 'hub', id: 'HUB_SDA', col: 30, label: 'SDA', color: '#eab308' },
+            { type: 'hub', id: 'HUB_SCL', col: 28, label: 'SCL', color: '#22c55e' },
+          ],
+          wires: [
+            { id: '2A', color: '#eab308', colorName: 'Sarı', from: { esp: PINS.SDA }, to: { hole: '30a' }, c: [0, -10] },
+            { id: '2B', color: '#22c55e', colorName: 'Yeşil', from: { esp: PINS.SCL }, to: { hole: '28a' }, c: [0, -30] },
+            { id: '2C', color: '#ef4444', colorName: 'Kırmızı', from: { mod: 'MPU', pin: 'VCC' }, to: { rail: 'topPlus', col: 27 } },
+            { id: '2D', color: '#64748b', colorName: 'Siyah', from: { mod: 'MPU', pin: 'GND' }, to: { rail: 'topMinus', col: 27 } },
+            { id: '2E', color: '#22c55e', colorName: 'Yeşil', from: { mod: 'MPU', pin: 'SCL' }, to: { hole: '28b' } },
+            { id: '2F', color: '#eab308', colorName: 'Sarı', from: { mod: 'MPU', pin: 'SDA' }, to: { hole: '30b' } },
+            { id: '2G', color: '#ef4444', colorName: 'Kırmızı', from: { mod: 'OLED', pin: 'VCC' }, to: { rail: 'topPlus', col: 23 } },
+            { id: '2H', color: '#64748b', colorName: 'Siyah', from: { mod: 'OLED', pin: 'GND' }, to: { rail: 'topMinus', col: 23 } },
+            { id: '2I', color: '#22c55e', colorName: 'Yeşil', from: { mod: 'OLED', pin: 'SCL' }, to: { hole: '28d' } },
+            { id: '2J', color: '#eab308', colorName: 'Sarı', from: { mod: 'OLED', pin: 'SDA' }, to: { hole: '30d' } },
+          ],
+        },
+        {
+          step: 3,
+          title: 'Adım 3: HC-SR04 + Echo gerilim bölücü (R1, R2)',
+          desc: 'Echo 5V sinyal verir; R1 (1 kΩ) ve R2 (2 kΩ) bunu ~3.3V\'a düşürür. Sadece 10 kΩ direncin varsa: R1 = 10 kΩ, R2 = seri bağlı iki adet 10 kΩ.',
+          modules: ['HC'],
+          parts: [
+            { type: 'resistor', id: 'R1', value: '1 kΩ', a: { hole: '24c' }, b: { hole: '22c' } },
+            { type: 'resistor', id: 'R2', value: '2 kΩ', a: { hole: '22d' }, b: { hole: '20d' } },
+          ],
+          wires: [
+            { id: '3A', color: '#ef4444', colorName: 'Kırmızı', from: { mod: 'HC', pin: 'VCC' }, to: { rail: 'botPlus', col: 27 }, note: '5V şeridi; 5V yoksa geçici olarak Üst Kırmızı 3.3V' },
+            { id: '3B', color: '#3b82f6', colorName: 'Mavi', from: { mod: 'HC', pin: 'TRIG' }, to: { esp: PINS.TRIG }, c: [0, -20] },
+            { id: '3C', color: '#a855f7', colorName: 'Mor', from: { mod: 'HC', pin: 'ECHO' }, to: { hole: '24a' } },
+            { id: '3D', color: '#92400e', colorName: 'Kahverengi', from: { mod: 'HC', pin: 'GND' }, to: { rail: 'botMinus', col: 24 } },
+            { id: '3E', color: '#64748b', colorName: 'Siyah (kısa)', from: { hole: '20a' }, to: { rail: 'topMinus', col: 20 }, c: [0, 10], note: 'R2\'nin GND bağlantısı' },
+            { id: '3F', color: '#e879f9', colorName: 'Pembe', from: { hole: '22a' }, to: { esp: PINS.ECHO }, c: [0, -20], note: 'korumalı ~3.3V Echo' },
+          ],
+        },
+        {
+          step: 4,
+          title: 'Adım 4: LDR krater sensörü + 10 kΩ',
+          desc: 'LDR ile 10 kΩ direnç 16. sütunda buluşur; ortak noktadan ESP32 “6” pinine analog okuma kablosu çekilir.',
+          modules: [],
+          parts: [
+            { type: 'ldr', id: 'LDR', a: { rail: 'topPlus', col: 17 }, b: { hole: '16c' } },
+            { type: 'resistor', id: 'R4', value: '10 kΩ', a: { hole: '16d' }, b: { hole: '14d' } },
+          ],
+          wires: [
+            { id: '4A', color: '#64748b', colorName: 'Siyah (kısa)', from: { hole: '14a' }, to: { rail: 'topMinus', col: 14 }, c: [0, 10], note: 'R4\'ün GND bağlantısı' },
+            { id: '4B', color: '#38bdf8', colorName: 'Açık mavi', from: { hole: '16a' }, to: { esp: PINS.LDR }, c: [0, -40] },
+          ],
+        },
+        {
+          step: 5,
+          title: 'Adım 5: Kırmızı / Sarı / Yeşil LED + aktif buzzer',
+          desc: 'LED\'ler ve buzzer orta kanalın ALT yarısına (f–j) takılır. LED\'in UZUN bacağı (+) solda, KISA bacağı (−) hemen sağında.',
+          modules: [],
+          parts: [
+            { type: 'led', id: 'LEDR', name: 'Kırmızı', color: '#ef4444', plus: { hole: '12g' }, minus: { hole: '11g' } },
+            { type: 'resistor', id: 'R5', value: '220 Ω', a: { hole: '11j' }, b: { rail: 'botMinus', col: 11 } },
+            { type: 'led', id: 'LEDY', name: 'Sarı', color: '#facc15', plus: { hole: '9g' }, minus: { hole: '8g' } },
+            { type: 'resistor', id: 'R6', value: '220 Ω', a: { hole: '8j' }, b: { rail: 'botMinus', col: 8 } },
+            { type: 'led', id: 'LEDG', name: 'Yeşil', color: '#22c55e', plus: { hole: '6g' }, minus: { hole: '5g' } },
+            { type: 'resistor', id: 'R7', value: '220 Ω', a: { hole: '5j' }, b: { rail: 'botMinus', col: 5 } },
+            { type: 'buzzer', id: 'BUZ', plus: { hole: '17h' }, minus: { hole: '14h' } },
+          ],
+          wires: [
+            { id: '5A', color: '#ef4444', colorName: 'Kırmızı', from: { hole: '12f' }, to: { esp: PINS.LED_R }, c: [0, -60] },
+            { id: '5B', color: '#facc15', colorName: 'Sarı', from: { hole: '9f' }, to: { esp: PINS.LED_Y }, c: [0, -75] },
+            { id: '5C', color: '#22c55e', colorName: 'Yeşil', from: { hole: '6f' }, to: { esp: PINS.LED_G }, c: [0, -90] },
+            { id: '5D', color: '#fb7185', colorName: 'Pembe', from: { hole: '17f' }, to: { esp: PINS.BUZZER }, c: [0, -45] },
+            { id: '5E', color: '#64748b', colorName: 'Siyah (kısa)', from: { hole: '14j' }, to: { rail: 'botMinus', col: 14 }, c: [0, 30], note: 'buzzer (−) GND bağlantısı' },
+          ],
+        },
+        {
+          step: 6,
+          title: 'Adım 6: Lineer servo (iniş ayağı) — tam devre',
+          desc: 'Servo 5V ister. Alt Kırmızı (+) şeritte 5V olduğundan emin ol (yukarıdaki kırmızı kutu).',
+          modules: ['SERVO'],
+          parts: [],
+          wires: [
+            { id: '6A', color: '#78350f', colorName: 'Kahverengi', from: { mod: 'SERVO', pin: 'GND' }, to: { rail: 'botMinus', col: 18 }, c: [0, 330] },
+            { id: '6B', color: '#ef4444', colorName: 'Kırmızı', from: { mod: 'SERVO', pin: '5V' }, to: { rail: 'botPlus', col: 18 }, c: [0, 300] },
+            { id: '6C', color: '#fb923c', colorName: 'Turuncu', from: { mod: 'SERVO', pin: 'SIG' }, to: { esp: PINS.SERVO } },
+          ],
+        },
+      ];
+
+      // Beklenen elektrik hatları (netlist) — doğrulama bu listeye göre yapılır
+      const EXPECTED_NETS = [
+        { name: '3.3V', members: ['ESP:3V3', 'RAIL:topPlus', 'MPU:VCC', 'OLED:VCC', 'LDR:a'] },
+        { name: 'GND', members: ['ESP:GND', 'RAIL:topMinus', 'RAIL:botMinus', 'MPU:GND', 'OLED:GND', 'HC:GND', 'SERVO:GND', 'R2:b', 'R4:b', 'R5:b', 'R6:b', 'R7:b', 'BUZ:-'] },
+        { name: '5V', members: ['ESP:5Vin', 'RAIL:botPlus', 'HC:VCC', 'SERVO:5V'] },
+        { name: 'SDA (GPIO ' + PINS.SDA + ')', members: ['ESP:' + PINS.SDA, 'MPU:SDA', 'OLED:SDA'] },
+        { name: 'SCL (GPIO ' + PINS.SCL + ')', members: ['ESP:' + PINS.SCL, 'MPU:SCL', 'OLED:SCL'] },
+        { name: 'TRIG (GPIO ' + PINS.TRIG + ')', members: ['ESP:' + PINS.TRIG, 'HC:TRIG'] },
+        { name: 'ECHO 5V tarafı', members: ['HC:ECHO', 'R1:a'] },
+        { name: 'ECHO 3.3V (GPIO ' + PINS.ECHO + ')', members: ['ESP:' + PINS.ECHO, 'R1:b', 'R2:a'] },
+        { name: 'LDR (GPIO ' + PINS.LDR + ')', members: ['ESP:' + PINS.LDR, 'LDR:b', 'R4:a'] },
+        { name: 'Kırmızı LED (GPIO ' + PINS.LED_R + ')', members: ['ESP:' + PINS.LED_R, 'LEDR:+'] },
+        { name: 'Kırmızı LED katot', members: ['LEDR:-', 'R5:a'] },
+        { name: 'Sarı LED (GPIO ' + PINS.LED_Y + ')', members: ['ESP:' + PINS.LED_Y, 'LEDY:+'] },
+        { name: 'Sarı LED katot', members: ['LEDY:-', 'R6:a'] },
+        { name: 'Yeşil LED (GPIO ' + PINS.LED_G + ')', members: ['ESP:' + PINS.LED_G, 'LEDG:+'] },
+        { name: 'Yeşil LED katot', members: ['LEDG:-', 'R7:a'] },
+        { name: 'Buzzer (GPIO ' + PINS.BUZZER + ')', members: ['ESP:' + PINS.BUZZER, 'BUZ:+'] },
+        { name: 'Servo sinyal (GPIO ' + PINS.SERVO + ')', members: ['ESP:' + PINS.SERVO, 'SERVO:SIG'] },
+      ];
+
+      // ---------------------------------------------------------------
+      // 5) Uç çözümleme
+      // ---------------------------------------------------------------
+      function resolve(ep) {
+        if (ep.esp !== undefined) {
+          const arr = ESP_BY_LABEL[ep.esp];
+          if (!arr) {
+            return { error: 'ESP32 üzerinde “' + ep.esp + '” pini yok', x: 0, y: 0, node: 'ERR:' + ep.esp, key: 'ERR:' + ep.esp, desc: '?' };
+          }
+          const col = arr[arr.length - 1];
+          return {
+            kind: 'esp', col: col, row: 'a', x: colX(col), y: ROW_Y.a,
+            node: 'ESP:' + ep.esp, key: 'ESP:' + ep.esp,
+            desc: 'ESP32 “' + ep.esp + '” pini',
+          };
+        }
+        if (ep.hole !== undefined) {
+          const m = /^(\d{1,2})([a-j])$/.exec(ep.hole);
+          if (!m) {
+            return { error: 'Geçersiz delik adı: ' + ep.hole, x: 0, y: 0, node: 'ERR:' + ep.hole, key: 'ERR:' + ep.hole, desc: '?' };
+          }
+          const col = parseInt(m[1], 10);
+          const row = m[2];
+          return {
+            kind: 'hole', col: col, row: row, x: colX(col), y: ROW_Y[row],
+            node: 'COL:' + col + ':' + (ROW_UNIT[row] <= 4 ? 'T' : 'B'),
+            key: 'H:' + col + row,
+            error: (col < 1 || col > 63) ? ('Breadboard 1–63. sütun arasıdır, ' + ep.hole + ' yok') : null,
+            desc: '<b>' + col + row + '</b> deliği (' + col + '. sütun, ' + row + ' satırı)',
+          };
+        }
+        if (ep.rail !== undefined) {
+          const info = RAIL_INFO[ep.rail];
+          if (!info) {
+            return { error: 'Bilinmeyen şerit: ' + ep.rail, x: 0, y: 0, node: 'ERR', key: 'ERR', desc: '?' };
+          }
+          return {
+            kind: 'rail', rail: ep.rail, col: ep.col, x: colX(ep.col), y: ROW_Y[ep.rail],
+            node: 'RAIL:' + ep.rail, key: 'R:' + ep.rail + ':' + ep.col,
+            error: railHole(ep.col) ? null : (info.name + ' üzerinde ' + ep.col + '. sütun hizasında delik yok (5\'li gruplar arası boşluk)'),
+            desc: '<b>' + info.name + ' (' + info.net + ')</b>, ' + ep.col + '. sütun hizası',
+          };
+        }
+        if (ep.mod !== undefined) {
+          const mod = MODULES[ep.mod];
+          const px = mod ? mod.pins[ep.pin] : undefined;
+          if (px === undefined) {
+            return { error: 'Bilinmeyen modül pini: ' + ep.mod + ':' + ep.pin, x: 0, y: 0, node: 'ERR', key: 'ERR', desc: '?' };
+          }
+          return {
+            kind: 'mod', x: px, y: MOD_PIN_Y,
+            node: ep.mod + ':' + ep.pin, key: 'M:' + ep.mod + ':' + ep.pin,
+            desc: mod.name + ' “' + (mod.label[ep.pin] || ep.pin) + '” pini',
+          };
+        }
+        return { error: 'Tanımsız uç', x: 0, y: 0, node: 'ERR', key: 'ERR', desc: '?' };
+      }
+
+      function partTerminals(p) {
+        if (p.type === 'resistor' || p.type === 'ldr') return [['a', p.a], ['b', p.b]];
+        if (p.type === 'led' || p.type === 'buzzer') return [['+', p.plus], ['-', p.minus]];
+        return [];
+      }
+
+      function spanUnits(ra, rb) {
+        const dc = ra.col - rb.col;
+        const dr = ROW_UNIT[ra.row || ra.rail] - ROW_UNIT[rb.row || rb.rail];
+        return Math.sqrt(dc * dc + dr * dr);
+      }
+
+      function stripTags(s) { return String(s).replace(/<[^>]+>/g, ''); }
+
+      // ---------------------------------------------------------------
+      // 6) OTOMATİK DOĞRULAMA
+      // ---------------------------------------------------------------
+      function validateAll() {
+        const results = [];
+        const add = (ok, text) => results.push({ ok: ok, text: text });
+
+        const parent = {};
+        const find = (x) => {
+          if (parent[x] === undefined) parent[x] = x;
+          while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; }
+          return x;
+        };
+        const union = (a, b) => { const ra = find(a); const rb = find(b); if (ra !== rb) parent[ra] = rb; };
+
+        // ESP pinleri kartın oturduğu sütunun üst yarısına bağlı
+        ESP_TOP.forEach((p) => union('ESP:' + p.label, 'COL:' + p.col + ':T'));
+
+        const occupancy = {};
+        const endpointNodes = [];
+        let physicalErrors = 0;
+        let endpointCount = 0;
+
+        function useEndpoint(ep, owner) {
+          const r = resolve(ep);
+          endpointCount++;
+          if (r.error) { add(false, owner + ': ' + r.error); physicalErrors++; return r; }
+          if (r.kind === 'hole' && r.col >= ESP_COL_MIN && r.col <= ESP_COL_MAX) {
+            add(false, owner + ': ' + stripTags(r.desc) + ' ESP32 kartının olduğu bölgede'); physicalErrors++;
+          }
+          if (r.kind === 'rail' && r.col > RAIL_MAX_COL) {
+            add(false, owner + ': şerit bağlantısı 30. sütundan sonra (bölünmüş şeritte çalışmaz)'); physicalErrors++;
+          }
+          if (occupancy[r.key]) {
+            add(false, owner + ': ' + stripTags(r.desc) + ' zaten ' + occupancy[r.key] + ' tarafından kullanılıyor'); physicalErrors++;
+          } else {
+            occupancy[r.key] = owner;
+          }
+          endpointNodes.push({ node: r.node, owner: owner });
+          return r;
+        }
+
+        STEPS.forEach((st) => {
+          st.wires.forEach((w) => {
+            const a = useEndpoint(w.from, 'Kablo ' + w.id);
+            const b = useEndpoint(w.to, 'Kablo ' + w.id);
+            union(a.node, b.node);
+          });
+          st.parts.forEach((p) => {
+            const resolved = {};
+            partTerminals(p).forEach((t) => {
+              const r = useEndpoint(t[1], p.id);
+              resolved[t[0]] = r;
+              union(p.id + ':' + t[0], r.node);
+            });
+            if (p.type === 'resistor' || p.type === 'ldr') {
+              const s = spanUnits(resolved.a, resolved.b);
+              const limit = p.type === 'ldr' ? 8 : 6;
+              const ok = s <= limit && s >= 1;
+              if (!ok) physicalErrors++;
+              add(ok, p.id + ' bacak aralığı ' + (s / 10).toFixed(2) + ' inç ' + (ok ? '(bacaklar yetişir)' : '(bacaklar YETİŞMEZ)'));
+            }
+            if (p.type === 'led') {
+              const ok = resolved['+'].row === resolved['-'].row && Math.abs(resolved['+'].col - resolved['-'].col) === 1;
+              if (!ok) physicalErrors++;
+              add(ok, p.id + ' LED bacakları yan yana komşu deliklerde');
+            }
+            if (p.type === 'buzzer') {
+              const dc = Math.abs(resolved['+'].col - resolved['-'].col);
+              const ok = resolved['+'].row === resolved['-'].row && dc >= 2 && dc <= 4;
+              if (!ok) physicalErrors++;
+              add(ok, 'Buzzer bacak aralığı ' + dc + ' delik (7.6 mm ≈ 3 delik)');
+            }
+          });
+        });
+
+        add(physicalErrors === 0, 'Fiziksel kontrol: ' + endpointCount + ' uç, hepsi gerçek bir deliğe/pine gidiyor, hiçbir delik iki kez kullanılmıyor');
+
+        // Elektriksel hat kontrolleri
+        const netRoots = EXPECTED_NETS.map((n) => {
+          const roots = new Set(n.members.map((m) => find(m)));
+          const ok = roots.size === 1;
+          add(ok, (ok ? 'Bağlı: ' : 'KOPUK: ') + n.name + '  [' + n.members.join(' ↔ ') + ']');
+          return { name: n.name, root: find(n.members[0]) };
+        });
+
+        let shorts = 0;
+        for (let i = 0; i < netRoots.length; i++) {
+          for (let j = i + 1; j < netRoots.length; j++) {
+            if (netRoots[i].root === netRoots[j].root) {
+              shorts++;
+              add(false, 'KISA DEVRE: ' + netRoots[i].name + ' ile ' + netRoots[j].name + ' birbirine bağlı!');
+            }
+          }
+        }
+        add(shorts === 0, 'Kısa devre yok: ' + netRoots.length + ' hat birbirinden ayrı');
+
+        const expectedRoots = new Set(netRoots.map((r) => r.root));
+        const dangling = endpointNodes.filter((e) => !expectedRoots.has(find(e.node)));
+        add(dangling.length === 0, dangling.length === 0
+          ? 'Boşta kalan uç yok (her kablo ve bacak bir hatta bağlı)'
+          : 'Boşta kalan uçlar: ' + dangling.map((d) => d.owner).join(', '));
+
+        return results;
+      }
+
+      // ---------------------------------------------------------------
+      // 7) SVG çizimi
+      // ---------------------------------------------------------------
+      function svgEl(tag, attrs) {
+        const el = document.createElementNS(SVG_NS, tag);
+        if (attrs) Object.keys(attrs).forEach((k) => el.setAttribute(k, String(attrs[k])));
+        return el;
+      }
+
+      function addText(parent, x, y, str, attrs) {
+        const t = svgEl('text', Object.assign({ x: x, y: y, 'font-family': 'Consolas, monospace' }, attrs || {}));
+        t.textContent = str;
+        parent.appendChild(t);
+        return t;
+      }
+
+      function drawModule(parent, modKey, opacity) {
+        const g = svgEl('g', { opacity: opacity });
+        const pinStub = (x, lbl, fill, lblColor) => {
+          g.appendChild(svgEl('rect', { x: x - 3, y: 144, width: 6, height: 19, fill: fill }));
+          addText(g, x, 138, lbl, { fill: lblColor || '#ffffff', 'font-size': 9, 'font-weight': 'bold', 'text-anchor': 'middle' });
+        };
+
+        if (modKey === 'SERVO') {
+          g.appendChild(svgEl('rect', { x: 75, y: 38, width: 135, height: 105, rx: 8, fill: '#1e293b', stroke: '#64748b', 'stroke-width': 2 }));
+          g.appendChild(svgEl('rect', { x: 210, y: 74, width: 36, height: 22, rx: 4, fill: '#38bdf8' }));
+          addText(g, 142, 72, 'LİNEER SERVO', { fill: '#f8fafc', 'font-size': 12, 'font-weight': 'bold', 'text-anchor': 'middle' });
+          addText(g, 142, 92, 'İniş ayağı', { fill: '#94a3b8', 'font-size': 10, 'text-anchor': 'middle' });
+          pinStub(120, 'GND', '#78350f');
+          pinStub(145, '5V', '#ef4444');
+          pinStub(170, 'SİNYAL', '#fb923c');
+        }
+        if (modKey === 'MPU') {
+          g.appendChild(svgEl('rect', { x: 445, y: 36, width: 130, height: 108, rx: 8, fill: '#1d4ed8', stroke: '#60a5fa', 'stroke-width': 2 }));
+          g.appendChild(svgEl('rect', { x: 495, y: 74, width: 28, height: 28, rx: 3, fill: '#0f172a', stroke: '#93c5fd' }));
+          addText(g, 510, 58, 'MPU6050', { fill: '#ffffff', 'font-size': 12, 'font-weight': 'bold', 'text-anchor': 'middle' });
+          addText(g, 510, 120, 'Eğim (0x68)', { fill: '#bfdbfe', 'font-size': 9.5, 'text-anchor': 'middle' });
+          ['VCC', 'GND', 'SCL', 'SDA'].forEach((pn) => pinStub(MODULES.MPU.pins[pn], pn, '#facc15'));
+        }
+        if (modKey === 'OLED') {
+          g.appendChild(svgEl('rect', { x: 675, y: 32, width: 140, height: 112, rx: 8, fill: '#1e3a8a', stroke: '#60a5fa', 'stroke-width': 2 }));
+          g.appendChild(svgEl('rect', { x: 689, y: 50, width: 112, height: 64, rx: 4, fill: '#020617', stroke: '#38bdf8', 'stroke-width': 1.5 }));
+          addText(g, 745, 45, '0.96" OLED (0x3C)', { fill: '#ffffff', 'font-size': 10.5, 'font-weight': 'bold', 'text-anchor': 'middle' });
+          addText(g, 745, 80, 'AYAP-2', { fill: '#38bdf8', 'font-size': 13, 'font-weight': 'bold', 'text-anchor': 'middle' });
+          addText(g, 745, 100, 'VCC GND SCL SDA', { fill: '#4ade80', 'font-size': 9, 'text-anchor': 'middle' });
+          ['VCC', 'GND', 'SCL', 'SDA'].forEach((pn) => pinStub(MODULES.OLED.pins[pn], pn, '#facc15', '#fde047'));
+        }
+        if (modKey === 'HC') {
+          g.appendChild(svgEl('rect', { x: 910, y: 32, width: 205, height: 112, rx: 8, fill: '#0369a1', stroke: '#38bdf8', 'stroke-width': 2 }));
+          [958, 1066].forEach((cx) => {
+            g.appendChild(svgEl('circle', { cx: cx, cy: 84, r: 31, fill: '#cbd5e1', stroke: '#475569', 'stroke-width': 3 }));
+            g.appendChild(svgEl('circle', { cx: cx, cy: 84, r: 20, fill: '#334155' }));
+          });
+          addText(g, 1012, 50, 'HC-SR04', { fill: '#ffffff', 'font-size': 12, 'font-weight': 'bold', 'text-anchor': 'middle' });
+          pinStub(965, 'Vcc', '#facc15');
+          pinStub(995, 'Trig', '#facc15');
+          pinStub(1025, 'Echo', '#facc15');
+          pinStub(1055, 'Gnd', '#facc15');
+        }
+        parent.appendChild(g);
+      }
+
+      function drawPart(parent, part, opacity, inspectorEl) {
+        const g = svgEl('g', { opacity: opacity, style: 'cursor:pointer;' });
+
+        if (part.type === 'hub') {
+          const x = colX(part.col);
+          g.appendChild(svgEl('rect', {
+            x: x - 7, y: ROW_Y.a - 8, width: 14, height: ROW_Y.e - ROW_Y.a + 16, rx: 5,
+            fill: 'none', stroke: part.color, 'stroke-width': 2, 'stroke-dasharray': '3,2',
+          }));
+          addText(g, x, ROW_Y.e + 22, part.label, { fill: part.color, 'font-size': 9.5, 'font-weight': 'bold', 'text-anchor': 'middle' });
+        }
+
+        if (part.type === 'resistor' || part.type === 'ldr') {
+          const p1 = resolve(part.a);
+          const p2 = resolve(part.b);
+          g.appendChild(svgEl('line', { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, stroke: '#cbd5e1', 'stroke-width': 2.5 }));
+          const mx = (p1.x + p2.x) / 2;
+          const my = (p1.y + p2.y) / 2;
+          const isVert = Math.abs(p2.y - p1.y) > Math.abs(p2.x - p1.x);
+          if (part.type === 'resistor') {
+            const rw = isVert ? 11 : 22;
+            const rh = isVert ? 22 : 11;
+            g.appendChild(svgEl('rect', { x: mx - rw / 2, y: my - rh / 2, width: rw, height: rh, rx: 4, fill: '#d6b88d', stroke: '#78350f', 'stroke-width': 1.5 }));
+            addText(g, mx + (isVert ? 26 : 0), my + (isVert ? 4 : -10), part.id + ' ' + part.value, { fill: '#fde68a', 'font-size': 9, 'font-weight': 'bold', 'text-anchor': 'middle' });
+          } else {
+            g.appendChild(svgEl('circle', { cx: mx, cy: my, r: 10, fill: '#b45309', stroke: '#fde047', 'stroke-width': 2 }));
+            addText(g, mx + 26, my + 4, 'LDR', { fill: '#fde047', 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle' });
+          }
+          [p1, p2].forEach((p) => g.appendChild(svgEl('circle', { cx: p.x, cy: p.y, r: 4, fill: '#e2e8f0', stroke: '#0f172a', 'stroke-width': 1 })));
+        }
+
+        if (part.type === 'led') {
+          const pp = resolve(part.plus);
+          const pm = resolve(part.minus);
+          const cx = (pp.x + pm.x) / 2;
+          const cy = pp.y + 17;
+          g.appendChild(svgEl('line', { x1: pp.x, y1: pp.y, x2: cx - 3, y2: cy, stroke: '#e2e8f0', 'stroke-width': 2.2 }));
+          g.appendChild(svgEl('line', { x1: pm.x, y1: pm.y, x2: cx + 3, y2: cy, stroke: '#94a3b8', 'stroke-width': 2.2 }));
+          g.appendChild(svgEl('circle', { cx: cx, cy: cy, r: 9, fill: part.color, stroke: '#ffffff', 'stroke-width': 1.6 }));
+          [pp, pm].forEach((p) => g.appendChild(svgEl('circle', { cx: p.x, cy: p.y, r: 4, fill: '#e2e8f0', stroke: '#0f172a', 'stroke-width': 1 })));
+          addText(g, pp.x, pp.y - 7, '+', { fill: '#0f172a', 'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'middle' });
+          addText(g, pm.x, pm.y - 7, '−', { fill: '#0f172a', 'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'middle' });
+        }
+
+        if (part.type === 'buzzer') {
+          const pp = resolve(part.plus);
+          const pm = resolve(part.minus);
+          const cx = (pp.x + pm.x) / 2;
+          g.appendChild(svgEl('circle', { cx: cx, cy: pp.y, r: 22, fill: '#111827', stroke: '#94a3b8', 'stroke-width': 2.5 }));
+          g.appendChild(svgEl('circle', { cx: cx, cy: pp.y, r: 6, fill: '#334155' }));
+          addText(g, cx, pp.y + 36, 'BUZZER', { fill: '#0f172a', 'font-size': 9, 'font-weight': 'bold', 'text-anchor': 'middle' });
+          [pp, pm].forEach((p) => g.appendChild(svgEl('circle', { cx: p.x, cy: p.y, r: 4.5, fill: '#e2e8f0', stroke: '#0f172a', 'stroke-width': 1 })));
+          addText(g, pp.x, pp.y - 8, '+', { fill: '#fb7185', 'font-size': 12, 'font-weight': 'bold', 'text-anchor': 'middle' });
+          addText(g, pm.x, pm.y - 8, '−', { fill: '#cbd5e1', 'font-size': 12, 'font-weight': 'bold', 'text-anchor': 'middle' });
+        }
+
+        if (inspectorEl && part.type !== 'hub') {
+          g.addEventListener('mouseenter', () => { inspectorEl.textContent = stripTags(partText(part)); });
+        }
+        parent.appendChild(g);
+      }
+
+      function wireGeometry(w) {
+        const p1 = resolve(w.from);
+        const p2 = resolve(w.to);
+        let cx = (p1.x + p2.x) / 2;
+        let cy = Math.min(p1.y, p2.y) - 30 - Math.abs(p2.x - p1.x) * 0.06;
+        if (w.c) { cx += w.c[0]; cy += w.c[1]; }
+        return { p1: p1, p2: p2, cx: cx, cy: cy };
+      }
+
+      function drawWire(parent, w, bright, inspectorEl) {
+        const geo = wireGeometry(w);
+        const p1 = geo.p1;
+        const p2 = geo.p2;
+        const d = 'M ' + p1.x + ' ' + p1.y + ' Q ' + geo.cx + ' ' + geo.cy + ' ' + p2.x + ' ' + p2.y;
+        const g = svgEl('g', { opacity: bright ? 1 : 0.22, style: 'cursor:pointer;' });
+        g.appendChild(svgEl('path', { d: d, fill: 'none', stroke: '#020617', 'stroke-width': bright ? 6.5 : 4.5, 'stroke-linecap': 'round' }));
+        g.appendChild(svgEl('path', { d: d, fill: 'none', stroke: w.color, 'stroke-width': bright ? 4.2 : 2.8, 'stroke-linecap': 'round' }));
+        [p1, p2].forEach((p) => {
+          if (p.kind === 'mod') {
+            g.appendChild(svgEl('rect', { x: p.x - 5, y: p.y - 5, width: 10, height: 10, fill: '#111', stroke: '#fff', 'stroke-width': 1.3 }));
+          } else {
+            g.appendChild(svgEl('circle', { cx: p.x, cy: p.y, r: bright ? 5.2 : 3.5, fill: w.color, stroke: '#ffffff', 'stroke-width': 1.4 }));
+          }
+        });
+        if (bright) {
+          const lx = 0.25 * p1.x + 0.5 * geo.cx + 0.25 * p2.x;
+          const ly = 0.25 * p1.y + 0.5 * geo.cy + 0.25 * p2.y;
+          g.appendChild(svgEl('rect', { x: lx - 13, y: ly - 9, width: 26, height: 17, rx: 4, fill: '#020617', stroke: w.color, 'stroke-width': 1.4 }));
+          addText(g, lx, ly + 3.5, w.id, { fill: '#ffffff', 'font-size': 9.5, 'font-weight': 'bold', 'text-anchor': 'middle' });
+        }
+        if (inspectorEl) {
+          g.addEventListener('mouseenter', () => { inspectorEl.textContent = stripTags(wireText(w)); });
+        }
+        parent.appendChild(g);
+      }
+
+      function usedEspLabels() {
+        const s = new Set();
+        STEPS.forEach((st) => st.wires.forEach((w) => {
+          if (w.from.esp) s.add(w.from.esp);
+          if (w.to.esp) s.add(w.to.esp);
+        }));
+        return s;
+      }
+
+      function renderStepSvg(targetStep, inspectorEl, showAllBright) {
+        const svg = svgEl('svg', { viewBox: '0 0 1275 575' });
+        svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 1275, height: 575, fill: '#0b1325' }));
+
+        // Breadboard gövdesi
+        svg.appendChild(svgEl('rect', { x: 44, y: 214, width: 1158, height: 342, rx: 14, fill: '#f1f5f9', stroke: '#cbd5e1', 'stroke-width': 3 }));
+        [['topPlus', -8, '#ef4444'], ['topMinus', 8, '#3b82f6'], ['botPlus', -8, '#ef4444'], ['botMinus', 8, '#3b82f6']].forEach((r) => {
+          svg.appendChild(svgEl('line', { x1: 72, y1: ROW_Y[r[0]] + r[1], x2: 1180, y2: ROW_Y[r[0]] + r[1], stroke: r[2], 'stroke-width': 2 }));
+        });
+        addText(svg, 1208, ROW_Y.topPlus + 4, '+ 3.3V', { fill: '#f87171', 'font-size': 11.5, 'font-weight': 'bold' });
+        addText(svg, 1208, ROW_Y.topMinus + 4, '− GND', { fill: '#60a5fa', 'font-size': 11.5, 'font-weight': 'bold' });
+        addText(svg, 1208, ROW_Y.botPlus + 4, '+ 5V', { fill: '#fb923c', 'font-size': 11.5, 'font-weight': 'bold' });
+        addText(svg, 1208, ROW_Y.botMinus + 4, '− GND', { fill: '#60a5fa', 'font-size': 11.5, 'font-weight': 'bold' });
+        svg.appendChild(svgEl('rect', { x: 52, y: 379, width: 1142, height: 14, fill: '#cbd5e1', rx: 3 }));
+
+        // 30/31 sütun arası olası şerit bölünmesi işareti
+        const splitX = (colX(30) + colX(32)) / 2;
+        [ROW_Y.topPlus, ROW_Y.botPlus].forEach((y) => {
+          svg.appendChild(svgEl('line', { x1: splitX, y1: y - 12, x2: splitX, y2: y + 26, stroke: '#94a3b8', 'stroke-width': 1.2, 'stroke-dasharray': '3,3' }));
+        });
+
+        // Satır harfleri
+        ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'].forEach((r) => {
+          addText(svg, 1188, ROW_Y[r] + 3.5, r, { fill: '#334155', 'font-size': 10.5, 'font-weight': 'bold' });
+          addText(svg, 62, ROW_Y[r] + 3.5, r, { fill: '#334155', 'font-size': 10.5, 'font-weight': 'bold' });
+        });
+
+        // Delikler
+        const holes = svgEl('g');
+        for (let col = 1; col <= 63; col++) {
+          const x = colX(col);
+          if (col === 1 || col % 5 === 0 || col === 63) {
+            addText(holes, x, 287, String(col), { fill: '#475569', 'font-size': 9.5, 'font-weight': 'bold', 'text-anchor': 'middle' });
+            addText(holes, x, 493, String(col), { fill: '#475569', 'font-size': 9.5, 'font-weight': 'bold', 'text-anchor': 'middle' });
+          }
+          ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'].forEach((r) => {
+            holes.appendChild(svgEl('rect', { x: x - 2.6, y: ROW_Y[r] - 2.6, width: 5.2, height: 5.2, rx: 1, fill: '#334155' }));
+          });
+          if (railHole(col)) {
+            ['topPlus', 'topMinus', 'botPlus', 'botMinus'].forEach((pr) => {
+              holes.appendChild(svgEl('rect', { x: x - 2.6, y: ROW_Y[pr] - 2.6, width: 5.2, height: 5.2, rx: 1, fill: '#334155' }));
+            });
+          }
+        }
+        svg.appendChild(holes);
+
+        // ESP32-S3 kartı
+        const used = usedEspLabels();
+        const espLeftX = colX(63) - 14;
+        const espTopY = ROW_Y.b - 6;
+        const espBotY = ROW_Y.j + 8;
+        const esp = svgEl('g');
+        esp.appendChild(svgEl('rect', { x: espLeftX, y: espTopY, width: colX(42) - espLeftX + 12, height: espBotY - espTopY, rx: 5, fill: '#111827', stroke: '#38bdf8', 'stroke-width': 2 }));
+        esp.appendChild(svgEl('rect', { x: colX(49), y: espTopY + 24, width: 112, height: 118, rx: 4, fill: '#cbd5e1', stroke: '#64748b', 'stroke-width': 1.5 }));
+        esp.appendChild(svgEl('rect', { x: colX(49) + 112, y: espTopY + 24, width: 32, height: 118, rx: 3, fill: '#1e293b', stroke: '#475569', 'stroke-width': 1.5 }));
+        addText(esp, colX(49) + 56, espTopY + 78, 'ESP32-S3', { fill: '#0f172a', 'font-size': 12, 'font-weight': 'bold', 'text-anchor': 'middle' });
+        addText(esp, colX(49) + 56, espTopY + 95, 'N16R8', { fill: '#334155', 'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'middle' });
+        esp.appendChild(svgEl('rect', { x: espLeftX - 12, y: espTopY + 22, width: 20, height: 42, rx: 4, fill: '#94a3b8', stroke: '#e2e8f0', 'stroke-width': 1.5 }));
+        esp.appendChild(svgEl('rect', { x: espLeftX - 12, y: espBotY - 64, width: 20, height: 42, rx: 4, fill: '#94a3b8', stroke: '#22c55e', 'stroke-width': 2 }));
+        addText(esp, espLeftX + 16, espBotY - 40, 'USB (COM)', { fill: '#4ade80', 'font-size': 9.5, 'font-weight': 'bold' });
+        esp.appendChild(svgEl('rect', { x: colX(56) - 8, y: espTopY + 72, width: 24, height: 22, rx: 4, fill: '#334155', stroke: '#fbbf24', 'stroke-width': 1.5 }));
+        addText(esp, colX(56) + 4, espTopY + 86, 'BOOT', { fill: '#fde047', 'font-size': 7.5, 'font-weight': 'bold', 'text-anchor': 'middle' });
+        ESP_TOP.forEach((p) => {
+          const px = colX(p.col);
+          const on = used.has(p.label) && !(p.label === '3V3' && p.col === 43);
+          esp.appendChild(svgEl('circle', { cx: px, cy: ROW_Y.b, r: 3.3, fill: on ? '#facc15' : '#475569' }));
+          addText(esp, px, ROW_Y.b + 16, p.label, {
+            fill: on ? '#fde047' : '#64748b',
+            'font-size': p.label.length > 2 ? 7.2 : 9.5,
+            'font-weight': 'bold',
+            'text-anchor': 'middle',
+          });
+        });
+        svg.appendChild(esp);
+
+        // Adımlar
+        STEPS.forEach((st) => {
+          if (st.step > targetStep) return;
+          const bright = showAllBright || st.step === targetStep;
+          st.modules.forEach((m) => drawModule(svg, m, bright ? 1 : 0.4));
+          st.parts.forEach((p) => drawPart(svg, p, bright ? 1 : 0.3, inspectorEl));
+        });
+        STEPS.forEach((st) => {
+          if (st.step > targetStep) return;
+          const bright = showAllBright || st.step === targetStep;
+          st.wires.forEach((w) => drawWire(svg, w, bright, inspectorEl));
+        });
+
+        addText(svg, 1270, 570, 'AYAP-2 kablolama v2 — Adım ' + targetStep, { fill: '#475569', 'font-size': 10, 'text-anchor': 'end' });
+        return svg;
+      }
+
+      // ---------------------------------------------------------------
+      // 8) Metinler
+      // ---------------------------------------------------------------
+      function wireText(w) {
+        const a = resolve(w.from);
+        const b = resolve(w.to);
+        return '<strong>[' + w.id + ']</strong> ' + w.colorName + ' kablo: ' + a.desc + ' → ' + b.desc + (w.note ? ' <em>(' + w.note + ')</em>' : '');
+      }
+
+      function partText(p) {
+        if (p.type === 'resistor') {
+          return '<strong>[' + p.id + ']</strong> ' + p.value + ' direnç: bir bacağı ' + resolve(p.a).desc + ', diğer bacağı ' + resolve(p.b).desc + ' (direncin yönü önemli değil)';
+        }
+        if (p.type === 'ldr') {
+          return '<strong>[' + p.id + ']</strong> LDR: bir bacağı ' + resolve(p.a).desc + ', diğer bacağı ' + resolve(p.b).desc + ' (yönü önemli değil)';
+        }
+        if (p.type === 'led') {
+          return '<strong>[' + p.id + ']</strong> ' + p.name + ' LED: UZUN bacak (+) ' + resolve(p.plus).desc + ', KISA bacak (−) ' + resolve(p.minus).desc;
+        }
+        if (p.type === 'buzzer') {
+          return '<strong>[' + p.id + ']</strong> Aktif buzzer: (+) işaretli UZUN bacak ' + resolve(p.plus).desc + ', kısa bacak (−) ' + resolve(p.minus).desc;
+        }
+        return '';
+      }
+
+      // ---------------------------------------------------------------
+      // 9) PNG indirme
+      // ---------------------------------------------------------------
+      function downloadSvgAsPng(svgElement, filename) {
+        const clone = svgElement.cloneNode(true);
+        clone.setAttribute('width', '1275');
+        clone.setAttribute('height', '575');
+        const svgStr = new XMLSerializer().serializeToString(clone);
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          canvas.width = 2550;
+          canvas.height = 1150;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#0b1325';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+      }
+
+      // ---------------------------------------------------------------
+      // 10) Sayfayı kur
+      // ---------------------------------------------------------------
+      const params = new URLSearchParams(window.location.search);
+      const shotStep = parseInt(params.get('shot'), 10);
+
+      // Doğrulama
+      const results = validateAll();
+      const failCount = results.filter((r) => !r.ok).length;
+      const passCount = results.length - failCount;
+      document.getElementById('validation-raw').textContent = results
+        .map((r) => (r.ok ? 'PASS' : 'FAIL') + ' | ' + r.text)
+        .join('\n') + '\nSUMMARY | ' + passCount + '/' + results.length;
+
+      if (shotStep >= 1 && shotStep <= STEPS.length) {
+        document.body.className = 'shot-mode';
+        document.body.innerHTML = '';
+        document.body.appendChild(renderStepSvg(shotStep, null, shotStep === STEPS.length));
+        return;
+      }
+
+      const valBox = document.getElementById('validation-box');
+      valBox.className = 'box ' + (failCount === 0 ? 'box-ok' : 'box-danger');
+      valBox.innerHTML =
+        '<strong class="' + (failCount === 0 ? 't-ok' : 't-danger') + '">' +
+        (failCount === 0
+          ? 'Otomatik doğrulama: ' + passCount + ' / ' + results.length + ' kontrol GEÇTİ.'
+          : 'Otomatik doğrulama: ' + failCount + ' HATA bulundu!') +
+        '</strong> Her delik gerçekten var, hiçbir delik iki kez kullanılmıyor, direnç bacakları yetişiyor, kısa devre yok ve her bağlantı config.h\'deki doğru ESP32 pinine gidiyor.' +
+        '<details><summary>Kontrol listesini göster</summary><div class="val-list">' +
+        results.map((r) => '<div class="' + (r.ok ? 'val-pass' : 'val-fail') + '">' + (r.ok ? '✔ ' : '✘ ') + r.text + '</div>').join('') +
+        '</div></details>';
+
+      const navEl = document.getElementById('step-nav');
+      const containerEl = document.getElementById('steps-container');
+      let lastSvg = null;
+
+      STEPS.forEach((st) => {
+        const navBtn = document.createElement('button');
+        navBtn.className = 'nav-btn';
+        navBtn.type = 'button';
+        navBtn.textContent = 'Adım ' + st.step;
+        navBtn.addEventListener('click', () => {
+          document.getElementById('step-card-' + st.step).scrollIntoView({ behavior: 'smooth' });
+        });
+        navEl.appendChild(navBtn);
+
+        const card = document.createElement('section');
+        card.className = 'step-card';
+        card.id = 'step-card-' + st.step;
+
+        const top = document.createElement('div');
+        top.className = 'step-top';
+        top.innerHTML = '<div><h2 class="step-title">' + st.title + '</h2><p class="step-desc">' + st.desc + '</p></div>';
+        const dl = document.createElement('button');
+        dl.className = 'btn-download';
+        dl.type = 'button';
+        dl.textContent = 'Bu adımı fotoğraf (.PNG) indir';
+        top.appendChild(dl);
+        card.appendChild(top);
+
+        const inspector = document.createElement('div');
+        inspector.className = 'hover-inspector';
+        inspector.textContent = 'İpucu: Bir kablonun veya parçanın üzerine fareyle gel, tam delik bilgisi burada yazar.';
+
+        const frame = document.createElement('div');
+        frame.className = 'svg-frame';
+        const svgNode = renderStepSvg(st.step, inspector, st.step === STEPS.length);
+        frame.appendChild(svgNode);
+        lastSvg = svgNode;
+        dl.addEventListener('click', () => downloadSvgAsPng(svgNode, 'ayap2_kablolama_adim_' + st.step + '.png'));
+
+        card.appendChild(frame);
+        card.appendChild(inspector);
+
+        const list = document.createElement('div');
+        list.className = 'wire-checklist';
+        const addRow = (html, color) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'check-row';
+          lbl.innerHTML = '<input type="checkbox" /><div>' + (color ? '<span class="swatch" style="background:' + color + ';"></span>' : '') + html + '</div>';
+          const cb = lbl.querySelector('input');
+          cb.addEventListener('change', () => lbl.classList.toggle('done', cb.checked));
+          list.appendChild(lbl);
+        };
+        st.parts.filter((p) => p.type !== 'hub').forEach((p) => addRow(partText(p), p.color || '#d6b88d'));
+        st.wires.forEach((w) => addRow(wireText(w), w.color));
+        card.appendChild(list);
+        containerEl.appendChild(card);
+      });
+
+      document.getElementById('btn-download-all').addEventListener('click', () => {
+        if (lastSvg) downloadSvgAsPng(lastSvg, 'ayap2_tam_devre_semasi.png');
+      });
+    })();
+  </script>
+</body>
+</html>
